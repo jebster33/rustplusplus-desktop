@@ -1,0 +1,91 @@
+{
+  "name": "rustpp-desktop",
+  "version": "1.0.0",
+  "description": "Rust++ - a desktop Rust+ companion client with rich, customizable in-game event notifications",
+  "main": "./out/main/index.js",
+  "author": "rust++",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "icons": "node scripts/make-icons.js",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "dist": "npm run icons && electron-vite build && electron-builder --win --publish never",
+    "dist:portable": "npm run icons && electron-vite build && electron-builder --win portable --publish never"
+  },
+  "dependencies": {
+    "@liamcottle/push-receiver": "^0.0.4",
+    "@liamcottle/rustplus.js": "^2.5.0",
+    "axios": "^1.7.7",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.2",
+    "electron": "^32.2.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^2.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.9"
+  },
+  "build": {
+    "appId": "com.rustpp.desktop",
+    "productName": "Rust++",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "assets"
+      }
+    ],
+    "asarUnpack": [
+      "**/node_modules/@liamcottle/rustplus.js/rustplus.proto",
+      "**/node_modules/@liamcottle/push-receiver/src/**/*.proto"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico",
+      "signtoolOptions": {
+        "sign": "scripts/no-sign.js"
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Rust++",
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Rust++-${version}-portable.exe"
+    }
+  }
+}

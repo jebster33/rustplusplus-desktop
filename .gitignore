@@ -1,0 +1,14 @@
+node_modules/
+out/
+release/
+dist/
+*.log
+.DS_Store
+
+# Rust+ credentials — never commit these
+rustplus.config.json
+credentials.json
+rustpp.json
+
+# TypeScript incremental build info
+*.tsbuildinfo
