@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   DeathMarker,
-  MapMarker,
   MapMeta,
   Settings,
   TeamMember
@@ -9,19 +8,17 @@ import type {
 import { GRID_DIAMETER, gridFromCoords } from '@shared/catalog'
 
 export interface MapHit {
-  kind: 'marker' | 'player' | 'monument' | 'death'
+  kind: 'player' | 'monument' | 'death'
   title: string
   sub?: string
   x: number
   y: number
-  marker?: MapMarker
   player?: TeamMember
 }
 
 interface Props {
   map: MapMeta
   mapSize: number
-  markers: MapMarker[]
   team: TeamMember[]
   deaths: DeathMarker[]
   settings: Settings
@@ -31,12 +28,6 @@ interface Props {
 }
 
 const COLORS = {
-  cargo: '#4f9bd9',
-  heli: '#e2574c',
-  ch47: '#9b83e0',
-  crate: '#d9a441',
-  explosion: '#ff7043',
-  vending: '#6cbf6a',
   player: '#4f9bd9',
   self: '#f2c14b',
   leader: '#f0803c',
@@ -48,7 +39,6 @@ const COLORS = {
 export function MapView({
   map,
   mapSize,
-  markers,
   team,
   deaths,
   settings,
@@ -233,52 +223,6 @@ export function MapView({
       ctx.textAlign = 'start'
     }
 
-    /* map events */
-    if (settings.mapShowEvents) {
-      for (const m of markers) {
-        if (m.type === 'Player') continue
-        if (m.type === 'VendingMachine' && !settings.mapShowVending) continue
-        const { ix, iy } = worldToImage(m.x, m.y)
-        const color = markerColor(m.type)
-        const r = px(m.type === 'VendingMachine' ? 5 : 9)
-
-        if (
-          settings.mapShowRadius &&
-          m.radius &&
-          m.radius > 0 &&
-          m.type !== 'VendingMachine'
-        ) {
-          const span = mapSize + map.oceanMargin * 2
-          const s = map.width / (span || 1)
-          ctx.beginPath()
-          ctx.arc(ix, iy, m.radius * s, 0, Math.PI * 2)
-          ctx.fillStyle = hexA(color, 0.1)
-          ctx.fill()
-          ctx.lineWidth = px(1)
-          ctx.strokeStyle = hexA(color, 0.4)
-          ctx.stroke()
-        }
-
-        drawMarker(ctx, m.type, ix, iy, r, color, px)
-
-        hits.push({
-          hit: {
-            kind: 'marker',
-            title: markerTitle(m),
-            sub: [m.location, gridFromCoords(m.x, m.y, mapSize)]
-              .filter(Boolean)
-              .join(' · '),
-            x: m.x,
-            y: m.y,
-            marker: m
-          },
-          cx: ix,
-          cy: iy,
-          r: r + px(4)
-        })
-      }
-    }
-
     /* death markers */
     if (settings.mapShowDeaths) {
       for (const d of deaths) {
@@ -371,7 +315,7 @@ export function MapView({
 
   useEffect(() => {
     requestDraw()
-  }, [markers, team, deaths, settings, imgReady, mapSize])
+  }, [team, deaths, settings, imgReady, mapSize])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -381,7 +325,7 @@ export function MapView({
     return () => ro.disconnect()
   }, [])
 
-  /* focus request (from timers / events lists) */
+  /* focus request (from the side lists) */
   useEffect(() => {
     if (!focus || !wrapRef.current || !imgRef.current) return
     const wrap = wrapRef.current
@@ -540,129 +484,6 @@ export function MapView({
 }
 
 /* ------------------------------------------------------------------ */
-
-function markerColor(type: MapMarker['type']) {
-  switch (type) {
-    case 'CargoShip':
-      return COLORS.cargo
-    case 'PatrolHelicopter':
-      return COLORS.heli
-    case 'CH47':
-      return COLORS.ch47
-    case 'Crate':
-      return COLORS.crate
-    case 'Explosion':
-      return COLORS.explosion
-    case 'VendingMachine':
-      return COLORS.vending
-    default:
-      return '#c9c2ba'
-  }
-}
-
-function markerTitle(m: MapMarker) {
-  switch (m.type) {
-    case 'CargoShip':
-      return 'Cargo Ship'
-    case 'PatrolHelicopter':
-      return 'Patrol Helicopter'
-    case 'CH47':
-      return 'Chinook 47'
-    case 'Crate':
-      return 'Locked Crate'
-    case 'Explosion':
-      return 'Explosion'
-    case 'VendingMachine':
-      return m.name || 'Vending Machine'
-    default:
-      return m.name || m.type
-  }
-}
-
-function drawMarker(
-  ctx: CanvasRenderingContext2D,
-  type: MapMarker['type'],
-  x: number,
-  y: number,
-  r: number,
-  color: string,
-  px: (n: number) => number
-) {
-  ctx.save()
-  ctx.lineWidth = px(2)
-  ctx.strokeStyle = 'rgba(0,0,0,0.8)'
-  ctx.fillStyle = color
-
-  switch (type) {
-    case 'CargoShip': {
-      // hull
-      ctx.beginPath()
-      ctx.moveTo(x - r, y - r * 0.5)
-      ctx.lineTo(x + r * 0.6, y - r * 0.5)
-      ctx.lineTo(x + r, y)
-      ctx.lineTo(x + r * 0.6, y + r * 0.5)
-      ctx.lineTo(x - r, y + r * 0.5)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      break
-    }
-    case 'PatrolHelicopter':
-    case 'CH47': {
-      ctx.beginPath()
-      ctx.moveTo(x, y - r)
-      ctx.lineTo(x + r * 0.85, y + r * 0.8)
-      ctx.lineTo(x, y + r * 0.3)
-      ctx.lineTo(x - r * 0.85, y + r * 0.8)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      break
-    }
-    case 'Crate': {
-      ctx.beginPath()
-      ctx.rect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6)
-      ctx.fill()
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(x - r * 0.8, y)
-      ctx.lineTo(x + r * 0.8, y)
-      ctx.lineWidth = px(1.4)
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)'
-      ctx.stroke()
-      break
-    }
-    case 'Explosion': {
-      ctx.beginPath()
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2
-        const rad = i % 2 === 0 ? r : r * 0.48
-        const pxp = x + Math.cos(a) * rad
-        const pyp = y + Math.sin(a) * rad
-        i === 0 ? ctx.moveTo(pxp, pyp) : ctx.lineTo(pxp, pyp)
-      }
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      break
-    }
-    case 'VendingMachine': {
-      ctx.beginPath()
-      ctx.rect(x - r * 0.75, y - r, r * 1.5, r * 2)
-      ctx.fill()
-      ctx.lineWidth = px(1.2)
-      ctx.stroke()
-      break
-    }
-    default: {
-      ctx.beginPath()
-      ctx.arc(x, y, r * 0.7, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
-}
 
 function cross(
   ctx: CanvasRenderingContext2D,

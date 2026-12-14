@@ -1,0 +1,34 @@
+[package]
+name = "rustpp-core"
+description = "Rust++ core: Rust+ protocol, FCM push, event engine and persistence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+base64 = "0.23.1"
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+prost = "0.14.1"
+rand = "0.9.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "form", "system-proxy", "http2"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.53.4", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+tracing = "0.1.44"
+url = "2.5.9"
+uuid = { version = "1.20.0", features = ["v4"] }
+webpki-roots = "1.0.12"
+
+[build-dependencies]
+prost-build = "0.14.1"
+protox = "0.9.1"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.53.4", features = ["test-util", "rt-multi-thread", "macros"] }

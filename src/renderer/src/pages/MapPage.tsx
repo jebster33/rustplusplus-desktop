@@ -1,19 +1,16 @@
 import React, { useState } from 'react'
 import { api, useApp } from '../state'
 import { MapView, type MapHit } from '../components/MapView'
-import { Icon, eventIcon } from '../components/Icon'
-import { Toggle, Empty, timeAgo, countdown } from '../components/ui'
-import { gridFromCoords, itemName } from '@shared/catalog'
+import { Icon } from '../components/Icon'
+import { Toggle, Empty, timeAgo } from '../components/ui'
+import { gridFromCoords } from '@shared/catalog'
 import type { Settings } from '@shared/types'
 
 const LAYERS: { key: keyof Settings; label: string }[] = [
   { key: 'mapShowTeam', label: 'Team members' },
-  { key: 'mapShowEvents', label: 'Map events' },
   { key: 'mapShowDeaths', label: 'Death markers' },
   { key: 'mapShowMonuments', label: 'Monument names' },
-  { key: 'mapShowGrid', label: 'Grid' },
-  { key: 'mapShowVending', label: 'Vending machines' },
-  { key: 'mapShowRadius', label: 'Event radius' }
+  { key: 'mapShowGrid', label: 'Grid' }
 ]
 
 export function MapPage() {
@@ -48,7 +45,6 @@ export function MapPage() {
       <MapView
         map={state.map}
         mapSize={mapSize}
-        markers={state.markers}
         team={state.team?.members ?? []}
         deaths={state.deaths}
         settings={state.settings}
@@ -98,26 +94,6 @@ export function MapPage() {
             <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
               {selected.sub}
             </div>
-            {selected.marker?.sellOrders?.length ? (
-              <div style={{ marginTop: 10, display: 'grid', gap: 5 }}>
-                {selected.marker.sellOrders.slice(0, 8).map((o, i) => (
-                  <div className="item-chip" key={i}>
-                    <span
-                      style={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}
-                    >
-                      {o.quantity}x {itemName(o.itemId)}
-                    </span>
-                    <span className="qty">
-                      {o.costPerItem} {itemName(o.currencyId)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : null}
             <button
               className="btn sm"
               style={{ marginTop: 10 }}
@@ -133,55 +109,9 @@ export function MapPage() {
           className="card-head"
           style={{ borderTop: 0, background: 'transparent' }}
         >
-          <h2>On the map</h2>
+          <h2>Recent deaths</h2>
         </div>
         <div className="scroll-y" style={{ flex: 1 }}>
-          {state.timers.map((t) => (
-            <div className="row" key={t.id}>
-              <Icon
-                name={eventIcon(t.icon)}
-                size={16}
-                style={{ color: t.color }}
-              />
-              <div className="grow">
-                <div className="title">{t.label}</div>
-              </div>
-              <span className="mono" style={{ color: t.color }}>
-                {countdown(t.endsAt, now)}
-              </span>
-            </div>
-          ))}
-
-          {state.markers
-            .filter((m) =>
-              ['CargoShip', 'PatrolHelicopter', 'CH47', 'Crate'].includes(
-                m.type
-              )
-            )
-            .map((m) => (
-              <button
-                className="row"
-                key={m.id}
-                style={{
-                  width: '100%',
-                  background: 'transparent',
-                  border: 0,
-                  borderBottom: '1px solid var(--line-soft)',
-                  cursor: 'pointer',
-                  textAlign: 'left'
-                }}
-                onClick={() => goTo(m.x, m.y)}
-              >
-                <div className="grow">
-                  <div className="title">{label(m.type)}</div>
-                  <div className="sub">
-                    {m.location || gridFromCoords(m.x, m.y, mapSize) || 'Ocean'}
-                  </div>
-                </div>
-                <Icon name="target" size={14} style={{ opacity: 0.5 }} />
-              </button>
-            ))}
-
           {state.deaths.map((d) => (
             <button
               className="row"
@@ -210,15 +140,4 @@ export function MapPage() {
       </aside>
     </div>
   )
-}
-
-function label(type: string) {
-  return (
-    {
-      CargoShip: 'Cargo Ship',
-      PatrolHelicopter: 'Patrol Helicopter',
-      CH47: 'Chinook 47',
-      Crate: 'Locked Crate'
-    } as Record<string, string>
-  )[type] ?? type
 }

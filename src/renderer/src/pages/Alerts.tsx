@@ -38,7 +38,7 @@ const PRESETS: {
   {
     id: 'raid',
     label: 'Raid watch',
-    desc: 'Alarms and deaths scream; map events stay quiet.',
+    desc: 'Alarms, deaths and offline devices are loud; the rest stays quiet.',
     apply: (kind) => {
       const loud =
         kind === 'alarm.triggered' ||
@@ -55,23 +55,20 @@ const PRESETS: {
     }
   },
   {
-    id: 'farm',
-    label: 'Monument runs',
-    desc: 'Cargo, heli, Chinook and oil rigs only.',
+    id: 'base',
+    label: 'Base upkeep',
+    desc: 'Only alarms, decaying storage and devices going offline.',
     apply: (kind) => {
       const wanted =
-        kind.startsWith('cargo') ||
-        kind.startsWith('heli') ||
-        kind.startsWith('ch47') ||
-        kind.startsWith('crate') ||
-        kind.startsWith('oilrig') ||
-        kind === 'explosion.bradley'
+        kind === 'alarm.triggered' ||
+        kind === 'storage.decaying' ||
+        kind === 'device.offline'
       return {
         enabled: true,
         desktop: wanted,
-        inApp: true,
+        inApp: wanted,
         sound: wanted,
-        mapPing: true
+        mapPing: false
       }
     }
   },
