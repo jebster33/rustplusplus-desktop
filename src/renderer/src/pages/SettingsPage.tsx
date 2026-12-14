@@ -1,6 +1,7 @@
 import React from 'react'
 import { api, useApp } from '../state'
 import { Card, SettingRow, Slider, Toggle } from '../components/ui'
+import type { ConnectionMode } from '@shared/types'
 
 const ACCENTS = [
   '#cd412b',
@@ -20,7 +21,7 @@ export function SettingsPage() {
       <div className="page-head">
         <div>
           <h1>Settings</h1>
-          <p>App behaviour, polling and appearance.</p>
+          <p>App behaviour, connection and appearance.</p>
         </div>
       </div>
 
@@ -98,7 +99,7 @@ export function SettingsPage() {
           </SettingRow>
         </Card>
 
-        <Card title="Polling & timers" icon="clock">
+        <Card title="Connection & polling" icon="clock">
           <p
             style={{
               margin: '0 0 6px',
@@ -108,23 +109,31 @@ export function SettingsPage() {
             }}
           >
             Facepunch rate-limits Rust+ per player (25 request tokens, refilling
-            at 3/second). Faster polling means quicker events but a higher
-            chance of being throttled. Changes apply on the next reconnect.
+            at 3/second). Rust++ queues requests so it stays under that limit.
+            Changes apply straight away.
           </p>
           <SettingRow
-            title="Map event polling"
-            desc="How often map markers are checked for cargo, heli, crates."
+            title="Connection"
+            desc={
+              state.viaProxy
+                ? 'Currently going through Facepunch’s relay.'
+                : 'How Rust++ reaches the game server.'
+            }
           >
-            <div style={{ width: 240 }}>
-              <Slider
-                min={5000}
-                max={60000}
-                step={1000}
-                value={s.pollMapMarkers}
-                onChange={(v) => api.updateSettings({ pollMapMarkers: v })}
-                format={(v) => `${v / 1000}s`}
-              />
-            </div>
+            <select
+              className="input select"
+              style={{ width: 240 }}
+              value={s.connectionMode}
+              onChange={(e) =>
+                api.updateSettings({
+                  connectionMode: e.target.value as ConnectionMode
+                })
+              }
+            >
+              <option value="auto">Automatic (direct, then relay)</option>
+              <option value="direct">Direct to the server only</option>
+              <option value="proxy">Facepunch relay only</option>
+            </select>
           </SettingRow>
           <SettingRow
             title="Team polling"
@@ -137,6 +146,21 @@ export function SettingsPage() {
                 step={1000}
                 value={s.pollTeam}
                 onChange={(v) => api.updateSettings({ pollTeam: v })}
+                format={(v) => `${v / 1000}s`}
+              />
+            </div>
+          </SettingRow>
+          <SettingRow
+            title="Server info polling"
+            desc="Player count, queue and in-game time."
+          >
+            <div style={{ width: 240 }}>
+              <Slider
+                min={5000}
+                max={120000}
+                step={5000}
+                value={s.pollInfo}
+                onChange={(v) => api.updateSettings({ pollInfo: v })}
                 format={(v) => `${v / 1000}s`}
               />
             </div>
@@ -156,36 +180,6 @@ export function SettingsPage() {
               />
             </div>
           </SettingRow>
-          <SettingRow
-            title="Cargo Ship egress timer"
-            desc="Time from spawn until Cargo starts leaving. Server dependent."
-          >
-            <div style={{ width: 240 }}>
-              <Slider
-                min={20}
-                max={90}
-                step={1}
-                value={s.cargoEgressMinutes}
-                onChange={(v) => api.updateSettings({ cargoEgressMinutes: v })}
-                format={(v) => `${v} min`}
-              />
-            </div>
-          </SettingRow>
-          <SettingRow
-            title="Locked crate unlock timer"
-            desc="Time from a crate landing until it unlocks."
-          >
-            <div style={{ width: 240 }}>
-              <Slider
-                min={30}
-                max={240}
-                step={5}
-                value={s.crateUnlockMinutes}
-                onChange={(v) => api.updateSettings({ crateUnlockMinutes: v })}
-                format={(v) => `${v} min`}
-              />
-            </div>
-          </SettingRow>
         </Card>
 
         <Card title="About" icon="link">
@@ -198,9 +192,9 @@ export function SettingsPage() {
             }}
           >
             Rust++ is an unofficial desktop client for Facepunch's Rust+
-            companion API — the same public API the official Rust+ mobile app
+            companion API, the same public API the official Rust+ mobile app
             uses. It reads server state and controls devices you have already
-            paired; it never touches the game client or EAC.
+            paired. It never touches the game client or EAC.
           </p>
         </Card>
       </div>

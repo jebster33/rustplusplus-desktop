@@ -9,13 +9,6 @@ export type IconName =
   | 'feed'
   | 'server'
   | 'settings'
-  | 'shop'
-  | 'cargo'
-  | 'heli'
-  | 'ch47'
-  | 'crate'
-  | 'oilrig'
-  | 'explosion'
   | 'skull'
   | 'login'
   | 'logout'
@@ -44,8 +37,22 @@ export type IconName =
   | 'volume'
   | 'monitor'
   | 'steam'
+  | 'camera'
+  | 'eye'
 
 const P: Record<IconName, React.ReactNode> = {
+  camera: (
+    <>
+      <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H14a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 14 17H4.5A1.5 1.5 0 0 1 3 15.5v-7Z" />
+      <path d="m15.5 10.5 5.5-3v9l-5.5-3" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1.5" />
@@ -95,54 +102,6 @@ const P: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z" />
-    </>
-  ),
-  shop: (
-    <>
-      <path d="M4 8h16l-1 4H5L4 8Z" />
-      <path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" />
-      <path d="M7 8V5h10v3" />
-    </>
-  ),
-  cargo: (
-    <>
-      <path d="M3 16h18l-2 4H5l-2-4Z" />
-      <path d="M6 16V9h9l3 3v4" />
-      <path d="M9 9V6h4v3" />
-    </>
-  ),
-  heli: (
-    <>
-      <path d="M3 6h18" />
-      <path d="M12 6v3" />
-      <path d="M6 12a3 3 0 0 1 3-3h5l4 4v2H9a3 3 0 0 1-3-3Z" />
-      <path d="M18 15l3 3M8 15v3" />
-    </>
-  ),
-  ch47: (
-    <>
-      <path d="M2 6h8M14 6h8" />
-      <path d="M6 6v3M18 6v3" />
-      <path d="M4 13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2Z" />
-      <path d="M8 17v2M16 17v2" />
-    </>
-  ),
-  crate: (
-    <>
-      <rect x="3.5" y="6.5" width="17" height="12" rx="1.5" />
-      <path d="M3.5 10.5h17M9 6.5v12M15 6.5v12" />
-    </>
-  ),
-  oilrig: (
-    <>
-      <path d="M4 20h16" />
-      <path d="M7 20V9l5-5 5 5v11" />
-      <path d="M7 13h10M9.5 20v-4h5v4" />
-    </>
-  ),
-  explosion: (
-    <>
-      <path d="M12 2.5 14 8l5-2-2.5 5 5 1.5-5 1.5L19 19l-5-2-2 5.5L10 17l-5 2 2.5-5L2.5 12.5l5-1.5L5 6l5 2 2-5.5Z" />
     </>
   ),
   skull: (
@@ -312,12 +271,6 @@ export function Icon({
 /** Maps catalog icon slugs to the icon set. */
 export function eventIcon(slug: string): IconName {
   const map: Record<string, IconName> = {
-    cargo: 'cargo',
-    heli: 'heli',
-    ch47: 'ch47',
-    crate: 'crate',
-    oilrig: 'oilrig',
-    explosion: 'explosion',
     skull: 'skull',
     login: 'login',
     logout: 'logout',
@@ -326,7 +279,6 @@ export function eventIcon(slug: string): IconName {
     alarm: 'alarm',
     plug: 'plug',
     tc: 'tc',
-    shop: 'shop',
     server: 'server',
     wipe: 'wipe',
     team: 'team'

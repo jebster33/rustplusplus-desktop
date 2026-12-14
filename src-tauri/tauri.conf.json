@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Rust++",
+  "version": "2.0.0",
+  "identifier": "com.rustpp.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev:web",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Rust++",
+        "width": 1360,
+        "height": 880,
+        "minWidth": 1040,
+        "minHeight": 680,
+        "decorations": false,
+        "visible": false,
+        "backgroundColor": "#0e0d0c",
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "../resources/icon.png",
+      "../resources/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "Rust+ companion",
+    "copyright": "MIT",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-camera-input"
+description = "Enables the camera_input command without any pre-configured scope."
+commands.allow = ["camera_input"]
+
+[[permission]]
+identifier = "deny-camera-input"
+description = "Denies the camera_input command without any pre-configured scope."
+commands.deny = ["camera_input"]

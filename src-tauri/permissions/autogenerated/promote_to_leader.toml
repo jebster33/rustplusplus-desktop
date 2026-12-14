@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-promote-to-leader"
+description = "Enables the promote_to_leader command without any pre-configured scope."
+commands.allow = ["promote_to_leader"]
+
+[[permission]]
+identifier = "deny-promote-to-leader"
+description = "Denies the promote_to_leader command without any pre-configured scope."
+commands.deny = ["promote_to_leader"]
