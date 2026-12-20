@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-server-manually"
+description = "Enables the add_server_manually command without any pre-configured scope."
+commands.allow = ["add_server_manually"]
+
+[[permission]]
+identifier = "deny-add-server-manually"
+description = "Denies the add_server_manually command without any pre-configured scope."
+commands.deny = ["add_server_manually"]

@@ -14,15 +14,9 @@ import type {
   Settings
 } from '@shared/types'
 import { defaultAlertRules } from '@shared/catalog'
-import type { PreloadApi } from '../../preload'
+import { api } from './api'
 
-declare global {
-  interface Window {
-    api: PreloadApi
-  }
-}
-
-export const api = window.api
+export { api }
 
 const emptyState: AppState = {
   ready: false,
@@ -36,14 +30,12 @@ const emptyState: AppState = {
   info: null,
   time: null,
   team: null,
-  markers: [],
   map: null,
   devices: [],
   events: [],
   chat: [],
   settings: {
     activeServerId: null,
-    pollMapMarkers: 10000,
     pollTeam: 5000,
     pollInfo: 30000,
     minimizeToTray: true,
@@ -57,10 +49,7 @@ const emptyState: AppState = {
     mapShowMonuments: true,
     mapShowGrid: true,
     mapShowTeam: true,
-    mapShowEvents: true,
-    mapShowVending: false,
     mapShowDeaths: true,
-    mapShowRadius: true,
     mapFollowSelf: false,
     overlayEnabled: false,
     overlayOpacity: 0.85,
@@ -68,13 +57,13 @@ const emptyState: AppState = {
     overlayClickThrough: true,
     overlayAlwaysOnTop: true,
     accent: '#cd412b',
-    cargoEgressMinutes: 50,
-    crateUnlockMinutes: 120,
-    shopWatchlist: [],
+    connectionMode: 'auto',
     alerts: defaultAlertRules()
   } as Settings,
-  timers: [],
-  deaths: []
+  deaths: [],
+  viaProxy: false,
+  cameras: [],
+  activeCamera: null
 }
 
 export interface Toast {
@@ -111,9 +100,7 @@ function playTone(kind: string, volume: number) {
       ? [880, 620, 440]
       : kind.startsWith('alarm')
         ? [1046, 1046, 1046]
-        : kind.startsWith('oilrig') || kind.startsWith('heli')
-          ? [660, 880]
-          : [520, 700]
+        : [520, 700]
 
     profile.forEach((freq, i) => {
       const osc = ctx.createOscillator()
@@ -153,7 +140,7 @@ export function StateProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({ ...prev, ...patch }))
     )
     const offPairing = api.onPairing(setPairing)
-    const offToast = api.onToast((payload: any) => {
+    const offToast = api.onToast((payload) => {
       if (payload.sound) playTone(payload.event.kind, payload.volume ?? 0.6)
       if (!payload.show) return
       const id = `t${toastSeq.current++}`

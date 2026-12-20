@@ -1,17 +1,8 @@
 import React from 'react'
 import { api, useApp } from '../state'
 import { Icon, eventIcon } from '../components/Icon'
-import {
-  Card,
-  Empty,
-  Stat,
-  countdown,
-  duration,
-  gameClock,
-  timeAgo
-} from '../components/ui'
+import { Card, Empty, Stat, duration, gameClock, timeAgo } from '../components/ui'
 import type { Route } from '../App'
-import { gridFromCoords } from '@shared/catalog'
 
 export function Dashboard({
   onNavigate
@@ -19,7 +10,7 @@ export function Dashboard({
   onNavigate: (r: Route) => void
 }) {
   const { state, now } = useApp()
-  const { time, team, markers, devices, events, timers } = state
+  const { time, team, devices, events, cameras } = state
   // fall back to the last known server info so the header isn't blank while
   // the socket is still coming up
   const info =
@@ -47,9 +38,7 @@ export function Dashboard({
 
   const online = team?.members.filter((m) => m.isOnline).length ?? 0
   const alive = team?.members.filter((m) => m.isAlive).length ?? 0
-  const activeMap = markers.filter((m) =>
-    ['CargoShip', 'PatrolHelicopter', 'CH47', 'Crate'].includes(m.type)
-  )
+  const serverCameras = cameras.filter((c) => c.serverId === state.activeServerId)
   const alarms = devices.filter((d) => d.type === 'alarm')
   const switches = devices.filter((d) => d.type === 'switch')
   const wipeAge = info?.wipeTime
@@ -112,17 +101,10 @@ export function Dashboard({
           color="var(--green)"
         />
         <Stat
-          label="Map activity"
-          value={activeMap.length}
-          sub={
-            activeMap.length
-              ? activeMap
-                  .map((m) => shortName(m.type))
-                  .filter((v, i, a) => a.indexOf(v) === i)
-                  .join(', ')
-              : 'quiet'
-          }
-          icon="cargo"
+          label="Devices"
+          value={devices.length}
+          sub={`${devices.filter((d) => !d.online).length} offline`}
+          icon="switch"
           color="var(--orange)"
         />
       </div>
@@ -130,94 +112,37 @@ export function Dashboard({
       <div className="grid cols-2" style={{ alignItems: 'start' }}>
         <div style={{ display: 'grid', gap: 14 }}>
           <Card
-            title="Live map events"
-            icon="cargo"
+            title="Cameras"
+            icon="camera"
             right={
               <button
                 className="btn ghost sm"
-                onClick={() => onNavigate('map')}
+                onClick={() => onNavigate('cameras')}
               >
-                View map
+                Open viewer
               </button>
             }
             bodyClass=""
           >
-            {activeMap.length === 0 ? (
-              <div style={{ padding: '26px 16px' }}>
-                <Empty icon="cargo" title="Nothing happening right now">
-                  Cargo, Patrol Heli, Chinooks and locked crates appear here the
-                  moment they hit the map.
-                </Empty>
+            {serverCameras.length === 0 ? (
+              <div style={{ padding: 16, color: 'var(--text-faint)', fontSize: 13 }}>
+                Save a CCTV or turret camera ID to watch it from here.
               </div>
             ) : (
-              activeMap.map((m) => (
-                <div className="row" key={m.id}>
-                  <div
-                    className="icon-tile"
-                    style={{
-                      background: `${markerColor(m.type)}22`,
-                      color: markerColor(m.type)
-                    }}
-                  >
-                    <Icon name={markerIcon(m.type)} size={17} />
+              serverCameras.slice(0, 6).map((c) => (
+                <div className="row" key={c.cameraId}>
+                  <div className="icon-tile">
+                    <Icon name="camera" size={16} />
                   </div>
                   <div className="grow">
-                    <div className="title">{shortName(m.type)}</div>
-                    <div className="sub">
-                      {m.location ||
-                        gridFromCoords(m.x, m.y, info?.mapSize ?? 0) ||
-                        'Ocean'}
-                    </div>
+                    <div className="title">{c.name || c.cameraId}</div>
+                    <div className="sub mono">{c.cameraId}</div>
                   </div>
-                  <span className="pill">
-                    {gridFromCoords(m.x, m.y, info?.mapSize ?? 0) ?? 'Ocean'}
-                  </span>
+                  {state.activeCamera?.cameraId === c.cameraId && (
+                    <span className="pill">live</span>
+                  )}
                 </div>
               ))
-            )}
-          </Card>
-
-          <Card title="Timers" icon="clock" bodyClass="">
-            {timers.length === 0 ? (
-              <div style={{ padding: 16, color: 'var(--text-faint)', fontSize: 13 }}>
-                No active countdowns. Cargo egress and crate unlock timers land
-                here automatically.
-              </div>
-            ) : (
-              timers.map((t) => {
-                const total = 60 * 60 * 1000
-                const left = Math.max(0, t.endsAt - now)
-                const pct = Math.max(0, Math.min(100, (left / total) * 100))
-                return (
-                  <div className="row" key={t.id} style={{ display: 'block' }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        marginBottom: 7
-                      }}
-                    >
-                      <Icon
-                        name={eventIcon(t.icon)}
-                        size={15}
-                        style={{ color: t.color }}
-                      />
-                      <span className="title" style={{ flex: 1 }}>
-                        {t.label}
-                      </span>
-                      <span className="mono" style={{ color: t.color }}>
-                        {countdown(t.endsAt, now)}
-                      </span>
-                    </div>
-                    <div className="timer-bar">
-                      <div
-                        style={{ width: `${pct}%`, background: t.color }}
-                      />
-                    </div>
-                  </div>
-                )
-              })
             )}
           </Card>
         </div>
@@ -316,37 +241,4 @@ export function Dashboard({
       </div>
     </>
   )
-}
-
-function shortName(type: string) {
-  return (
-    {
-      CargoShip: 'Cargo Ship',
-      PatrolHelicopter: 'Patrol Helicopter',
-      CH47: 'Chinook 47',
-      Crate: 'Locked Crate'
-    } as Record<string, string>
-  )[type] ?? type
-}
-
-function markerIcon(type: string) {
-  return (
-    {
-      CargoShip: 'cargo',
-      PatrolHelicopter: 'heli',
-      CH47: 'ch47',
-      Crate: 'crate'
-    } as Record<string, any>
-  )[type] ?? 'target'
-}
-
-function markerColor(type: string) {
-  return (
-    {
-      CargoShip: '#4f9bd9',
-      PatrolHelicopter: '#e2574c',
-      CH47: '#9b83e0',
-      Crate: '#d9a441'
-    } as Record<string, string>
-  )[type] ?? '#c9c2ba'
 }

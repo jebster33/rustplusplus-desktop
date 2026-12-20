@@ -1,0 +1,280 @@
+{
+  "categories": [
+    {
+      "id": "team",
+      "label": "Team",
+      "description": "Deaths, logins, leadership and team chat",
+      "icon": "team"
+    },
+    {
+      "id": "devices",
+      "label": "Smart devices",
+      "description": "Smart Alarms, Smart Switches and Storage Monitors",
+      "icon": "alarm"
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "description": "Connection state and map wipes",
+      "icon": "server"
+    }
+  ],
+  "events": [
+    {
+      "kind": "team.death.self",
+      "category": "team",
+      "label": "You died",
+      "description": "Your character died. Includes a death marker on the map.",
+      "icon": "skull",
+      "color": "#cf3c3c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "team.death.mate",
+      "category": "team",
+      "label": "Teammate died",
+      "description": "A teammate died. Includes a death marker at their last position.",
+      "icon": "skull",
+      "color": "#cf3c3c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "player.death",
+      "category": "team",
+      "label": "Death push notification",
+      "description": "Death notification pushed by Rust+ itself (includes the killer).",
+      "icon": "skull",
+      "color": "#cf3c3c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "team.login",
+      "category": "team",
+      "label": "Teammate connected",
+      "description": "A teammate came online.",
+      "icon": "login",
+      "color": "#5cc98d",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "team.logout",
+      "category": "team",
+      "label": "Teammate disconnected",
+      "description": "A teammate went offline.",
+      "icon": "logout",
+      "color": "#8a8f98",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "team.joined",
+      "category": "team",
+      "label": "Player joined the team",
+      "description": "Someone was added to your team.",
+      "icon": "team",
+      "color": "#5cc98d",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "team.left",
+      "category": "team",
+      "label": "Player left the team",
+      "description": "Someone left or was kicked from your team.",
+      "icon": "team",
+      "color": "#8a8f98",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "team.leaderChanged",
+      "category": "team",
+      "label": "Team leader changed",
+      "description": "Team leadership was transferred.",
+      "icon": "crown",
+      "color": "#d9a441",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "chat.message",
+      "category": "team",
+      "label": "Team chat message",
+      "description": "A message was posted in in-game team chat.",
+      "icon": "chat",
+      "color": "#4f9bd9",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "alarm.triggered",
+      "category": "devices",
+      "label": "Smart Alarm triggered",
+      "description": "A paired Smart Alarm went off.",
+      "icon": "alarm",
+      "color": "#cf3c3c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "device.offline",
+      "category": "devices",
+      "label": "Device went offline",
+      "description": "A paired smart device lost power or was destroyed.",
+      "icon": "plug",
+      "color": "#e2574c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "device.online",
+      "category": "devices",
+      "label": "Device came online",
+      "description": "A paired smart device is reachable again.",
+      "icon": "plug",
+      "color": "#5cc98d",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "storage.decaying",
+      "category": "devices",
+      "label": "Tool Cupboard running low",
+      "description": "A monitored Tool Cupboard is about to start decaying.",
+      "icon": "tc",
+      "color": "#f0803c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "server.connected",
+      "category": "server",
+      "label": "Connected to server",
+      "description": "The Rust+ connection was established.",
+      "icon": "server",
+      "color": "#5cc98d",
+      "defaults": {
+        "enabled": true,
+        "desktop": false,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": false
+      }
+    },
+    {
+      "kind": "server.disconnected",
+      "category": "server",
+      "label": "Lost connection",
+      "description": "The Rust+ connection dropped.",
+      "icon": "server",
+      "color": "#e2574c",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": false,
+        "teamChat": false,
+        "mapPing": true
+      }
+    },
+    {
+      "kind": "server.wipe",
+      "category": "server",
+      "label": "Map wiped",
+      "description": "The server wiped — a new map is live.",
+      "icon": "wipe",
+      "color": "#d9a441",
+      "defaults": {
+        "enabled": true,
+        "desktop": true,
+        "inApp": true,
+        "sound": true,
+        "teamChat": false,
+        "mapPing": true
+      }
+    }
+  ]
+}

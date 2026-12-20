@@ -56,7 +56,6 @@ export interface ServerInfo {
   salt: number
   logoImage?: string
   nexus?: string
-  camerasEnabled?: boolean
 }
 
 export interface GameTime {
@@ -116,44 +115,6 @@ export interface MapMeta {
   mapSize: number
 }
 
-export type MarkerType =
-  | 'Player'
-  | 'Explosion'
-  | 'VendingMachine'
-  | 'CH47'
-  | 'CargoShip'
-  | 'Crate'
-  | 'GenericRadius'
-  | 'PatrolHelicopter'
-  | 'Unknown'
-
-export interface VendingOrder {
-  itemId: number
-  quantity: number
-  currencyId: number
-  costPerItem: number
-  amountInStock: number
-  itemIsBlueprint: boolean
-  currencyIsBlueprint: boolean
-  itemCondition?: number
-  itemConditionMax?: number
-}
-
-export interface MapMarker {
-  id: number
-  type: MarkerType
-  x: number
-  y: number
-  steamId?: string
-  name?: string
-  rotation?: number
-  radius?: number
-  outOfStock?: boolean
-  sellOrders?: VendingOrder[]
-  /** derived: nearest monument name, for crates/heli */
-  location?: string
-}
-
 /* ------------------------------------------------------------------ */
 /* Smart devices                                                       */
 /* ------------------------------------------------------------------ */
@@ -196,23 +157,6 @@ export interface SmartDevice {
 /* ------------------------------------------------------------------ */
 
 export type EventKind =
-  | 'cargo.spawn'
-  | 'cargo.egress'
-  | 'cargo.despawn'
-  | 'heli.spawn'
-  | 'heli.leave'
-  | 'heli.downed'
-  | 'ch47.spawn'
-  | 'ch47.despawn'
-  | 'crate.spawn'
-  | 'crate.despawn'
-  | 'oilrig.small.triggered'
-  | 'oilrig.large.triggered'
-  | 'oilrig.small.crate'
-  | 'oilrig.large.crate'
-  | 'explosion.bradley'
-  | 'vending.new'
-  | 'vending.restock'
   | 'team.death.self'
   | 'team.death.mate'
   | 'team.login'
@@ -230,13 +174,7 @@ export type EventKind =
   | 'chat.message'
   | 'player.death'
 
-export type EventCategory =
-  | 'map'
-  | 'oilrig'
-  | 'team'
-  | 'devices'
-  | 'shops'
-  | 'server'
+export type EventCategory = 'team' | 'devices' | 'server'
 
 export interface GameEvent {
   id: string
@@ -280,10 +218,11 @@ export type AlertRules = Record<EventKind, AlertRule>
 /* Settings                                                            */
 /* ------------------------------------------------------------------ */
 
+export type ConnectionMode = 'auto' | 'direct' | 'proxy'
+
 export interface Settings {
   activeServerId: string | null
   /** polling intervals in ms */
-  pollMapMarkers: number
   pollTeam: number
   pollInfo: number
   /** general */
@@ -300,10 +239,7 @@ export interface Settings {
   mapShowMonuments: boolean
   mapShowGrid: boolean
   mapShowTeam: boolean
-  mapShowEvents: boolean
-  mapShowVending: boolean
   mapShowDeaths: boolean
-  mapShowRadius: boolean
   mapFollowSelf: boolean
   /** overlay */
   overlayEnabled: boolean
@@ -313,12 +249,8 @@ export interface Settings {
   overlayAlwaysOnTop: boolean
   /** theme accent */
   accent: string
-  /** cargo egress timer in minutes (server dependent) */
-  cargoEgressMinutes: number
-  /** locked crate unlock time in minutes */
-  crateUnlockMinutes: number
-  /** item ids watched in vending machines */
-  shopWatchlist: number[]
+  /** how to reach the server: straight to its IP, through Facepunch's relay, or try direct first */
+  connectionMode: ConnectionMode
   alerts: AlertRules
 }
 
@@ -344,24 +276,18 @@ export interface AppState {
   info: ServerInfo | null
   time: GameTime | null
   team: TeamState | null
-  markers: MapMarker[]
   map: MapMeta | null
   devices: SmartDevice[]
   events: GameEvent[]
   chat: TeamChatMessage[]
   settings: Settings
-  /** active timers surfaced on the dashboard */
-  timers: ActiveTimer[]
   deaths: DeathMarker[]
-}
-
-export interface ActiveTimer {
-  id: string
-  label: string
-  /** epoch ms when it fires */
-  endsAt: number
-  color: string
-  icon: string
+  /** the link goes through Facepunch's relay */
+  viaProxy: boolean
+  /** saved cameras for the active server */
+  cameras: SavedCamera[]
+  activeCamera: ActiveCamera | null
+  cameraError?: string | null
 }
 
 export interface DeathMarker {
@@ -374,59 +300,41 @@ export interface DeathMarker {
 }
 
 /* ------------------------------------------------------------------ */
+/* Cameras                                                             */
+/* ------------------------------------------------------------------ */
+
+export interface SavedCamera {
+  serverId: string
+  /** the identifier shown in game, for example DOME1 */
+  cameraId: string
+  name: string
+  addedAt: number
+}
+
+export interface ActiveCamera {
+  cameraId: string
+  status: 'connecting' | 'live'
+  /** resolution the server sends; Rust Premium cameras send more pixels */
+  width: number
+  height: number
+  canMove: boolean
+  canLook: boolean
+  canFire: boolean
+  isTurret: boolean
+}
+
+export interface CameraEntity {
+  entityId: number
+  kind: 'player' | 'tree'
+  name?: string
+  distance: number
+}
+
+/* ------------------------------------------------------------------ */
 /* IPC                                                                 */
 /* ------------------------------------------------------------------ */
 
 export interface PairingProgress {
   step: 'idle' | 'fcm' | 'expo' | 'steam' | 'register' | 'done' | 'error'
   message: string
-}
-
-export interface Api {
-  getState(): Promise<AppState>
-  onState(cb: (patch: Partial<AppState>) => void): () => void
-  onEvent(cb: (event: GameEvent) => void): () => void
-  onPairing(cb: (p: PairingProgress) => void): () => void
-
-  startPairing(): Promise<{ ok: boolean; error?: string }>
-  clearCredentials(): Promise<void>
-  importCredentials(json: string): Promise<{ ok: boolean; error?: string }>
-  exportCredentials(): Promise<string | null>
-
-  selectServer(serverId: string): Promise<void>
-  removeServer(serverId: string): Promise<void>
-  renameServer(serverId: string, name: string): Promise<void>
-  reconnect(): Promise<void>
-  addServerManually(input: {
-    name: string
-    ip: string
-    port: string
-    playerId: string
-    playerToken: string
-  }): Promise<{ ok: boolean; error?: string }>
-
-  setSwitch(entityId: string, value: boolean): Promise<void>
-  refreshDevice(entityId: string): Promise<void>
-  removeDevice(entityId: string): Promise<void>
-  updateDevice(entityId: string, patch: Partial<SmartDevice>): Promise<void>
-
-  sendTeamMessage(message: string): Promise<void>
-  promoteToLeader(steamId: string): Promise<void>
-
-  updateSettings(patch: Partial<Settings>): Promise<void>
-  setAlertRule(kind: EventKind, patch: Partial<AlertRule>): Promise<void>
-  bulkSetAlerts(
-    kinds: EventKind[],
-    patch: Partial<AlertRule>
-  ): Promise<void>
-  resetAlerts(): Promise<void>
-
-  markEventsRead(): Promise<void>
-  clearEvents(): Promise<void>
-  testNotification(kind: EventKind): Promise<void>
-
-  windowMinimize(): void
-  windowMaximize(): void
-  windowClose(): void
-  openExternal(url: string): void
 }

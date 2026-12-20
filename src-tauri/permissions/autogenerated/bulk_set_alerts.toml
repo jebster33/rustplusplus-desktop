@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bulk-set-alerts"
+description = "Enables the bulk_set_alerts command without any pre-configured scope."
+commands.allow = ["bulk_set_alerts"]
+
+[[permission]]
+identifier = "deny-bulk-set-alerts"
+description = "Denies the bulk_set_alerts command without any pre-configured scope."
+commands.deny = ["bulk_set_alerts"]

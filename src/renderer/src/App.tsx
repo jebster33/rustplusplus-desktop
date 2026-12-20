@@ -8,7 +8,7 @@ import { Devices } from './pages/Devices'
 import { Team } from './pages/Team'
 import { Events } from './pages/Events'
 import { Alerts } from './pages/Alerts'
-import { Shops } from './pages/Shops'
+import { Cameras } from './pages/Cameras'
 import { Servers } from './pages/Servers'
 import { SettingsPage } from './pages/SettingsPage'
 import { gameClock } from './components/ui'
@@ -20,7 +20,7 @@ export type Route =
   | 'team'
   | 'events'
   | 'alerts'
-  | 'shops'
+  | 'cameras'
   | 'servers'
   | 'settings'
 
@@ -29,7 +29,7 @@ const NAV: { id: Route; label: string; icon: IconName; group: string }[] = [
   { id: 'map', label: 'Map', icon: 'map', group: 'Server' },
   { id: 'team', label: 'Team', icon: 'team', group: 'Server' },
   { id: 'devices', label: 'Smart devices', icon: 'switch', group: 'Server' },
-  { id: 'shops', label: 'Vending machines', icon: 'shop', group: 'Server' },
+  { id: 'cameras', label: 'Cameras', icon: 'camera', group: 'Server' },
   { id: 'events', label: 'Event feed', icon: 'feed', group: 'Alerts' },
   { id: 'alerts', label: 'Notifications', icon: 'bell', group: 'Alerts' },
   { id: 'servers', label: 'Servers', icon: 'server', group: 'App' },
@@ -59,7 +59,7 @@ export default function App() {
     return acc
   }, {})
 
-  const flush = route === 'map' || route === 'team'
+  const flush = route === 'map' || route === 'team' || route === 'cameras'
 
   return (
     <div className="shell">
@@ -103,7 +103,7 @@ export default function App() {
           {route === 'team' && <Team />}
           {route === 'events' && <Events />}
           {route === 'alerts' && <Alerts />}
-          {route === 'shops' && <Shops />}
+          {route === 'cameras' && <Cameras />}
           {route === 'servers' && <Servers />}
           {route === 'settings' && <SettingsPage />}
         </main>
